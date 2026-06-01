@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPSRUTA Escalable IndexedDB</title>
+<style>
+:root{--n:#7CFC00;--g:#FFD43B;--c:#00ffd2;--r:#ff5757}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,rgba(124,252,0,.15),transparent 25%),#020403;color:white;font-family:Arial}
+.app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.side{background:#020202;border-right:1px solid rgba(124,252,0,.3);padding:18px;position:sticky;top:0;height:100vh}.logo{font-size:28px;color:var(--n);font-weight:900;text-align:center}.sub{color:var(--g);font-size:11px;text-align:center;margin:8px 0 18px}.nav button,.side button{width:100%;margin:5px 0;padding:11px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:transparent;color:white;text-align:left;font-weight:800;cursor:pointer}.nav button.active{background:rgba(124,252,0,.15);border-color:var(--n)}
+main{padding:18px}.top{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap}input,select,textarea{width:100%;padding:10px;border-radius:12px;border:1px solid rgba(0,255,210,.25);background:rgba(0,0,0,.65);color:white}button{padding:9px 12px;border-radius:12px;border:1px solid rgba(0,255,210,.3);background:rgba(0,255,210,.08);color:white;font-weight:800;cursor:pointer}.primary{background:linear-gradient(135deg,var(--n),#dfff65);color:#001;border:0}.gold{background:linear-gradient(135deg,var(--g),#b88900);color:#111;border:0}.card{background:linear-gradient(145deg,rgba(0,18,24,.85),rgba(0,0,0,.78));border:1px solid rgba(0,255,210,.22);border-radius:18px;padding:15px;margin-top:14px}.card h2{margin:0 0 12px;color:var(--g)}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.kpi b{display:block;font-size:23px;color:var(--c)}.kpi span{font-size:11px;color:#cde}.neg b{color:var(--r)!important}.two{display:grid;grid-template-columns:360px 1fr;gap:14px}.form{position:sticky;top:12px;align-self:start}.row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.table{max-height:calc(100vh - 290px);overflow:auto;border-radius:14px;border:1px solid rgba(255,255,255,.08)}table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:8px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left}th{position:sticky;top:0;background:#06100c;color:var(--g)}.pill{padding:4px 8px;border-radius:999px;font-size:11px;border:1px solid}.Vencida{color:var(--r)}.Pagada{color:var(--n)}.Porvencer{color:var(--g)}.Pendiente{color:#dff}.chat{position:fixed;right:15px;bottom:15px;width:350px;max-width:calc(100vw - 30px)}.chatbox{background:#000;border:1px solid var(--g);border-radius:16px;overflow:hidden}.msgs{max-height:230px;overflow:auto;padding:10px}.msg{padding:8px;border-radius:10px;margin:5px 0;white-space:pre-wrap;font-size:13px}.ia{background:rgba(0,255,210,.08)}.user{background:rgba(255,212,59,.12);text-align:right}.chatin{display:grid;grid-template-columns:1fr auto;gap:6px;padding:8px}.hidden{display:none}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{height:auto;position:relative}.grid,.two,.row{grid-template-columns:1fr}.form{position:relative}.chat{position:relative;width:auto;right:auto;bottom:auto;margin:15px}.table{max-height:500px}}
+
+/* DASHBOARD FUTURISTA PREMIUM INDEXEDDB */
+.premiumHero{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px;border:1px solid rgba(0,255,210,.28);border-radius:22px;background:radial-gradient(circle at 20% 20%,rgba(0,255,210,.16),transparent 38%),linear-gradient(135deg,rgba(0,0,0,.75),rgba(255,212,59,.06));box-shadow:0 0 38px rgba(0,255,210,.11);animation:floatGlow 5s ease-in-out infinite alternate}
+.premiumHero h1{margin:0;color:var(--g);letter-spacing:2px;text-shadow:0 0 18px rgba(255,212,59,.5)}
+.premiumHero p{margin:5px 0 0;color:#dff}.heroClock{color:var(--c);font-weight:900}
+.execPanel{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0}
+.exec{min-height:92px;border-radius:18px;padding:13px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.13);position:relative;overflow:hidden}
+.exec:after{content:"";position:absolute;width:80px;height:80px;border-radius:50%;right:-25px;top:-25px;background:currentColor;opacity:.22}
+.exec b{display:block;font-size:24px;text-shadow:0 0 13px currentColor;word-break:break-word}.exec span{color:#eaffff;font-size:11px;text-transform:uppercase}.red{color:var(--r)}.yellow{color:var(--g)}.green{color:var(--n)}.cyan{color:var(--c)}.goldx{color:#f6c85f}
+.holo{position:relative;overflow:hidden;animation:cardFloat 5.8s ease-in-out infinite;border-color:rgba(0,255,210,.32)!important;box-shadow:0 22px 60px rgba(0,0,0,.38),0 0 30px rgba(0,255,210,.08)!important}
+.holo:before{content:"";position:absolute;inset:-50%;background:conic-gradient(from 120deg,transparent,rgba(0,255,210,.10),transparent,rgba(255,212,59,.08),transparent);animation:holoSpin 12s linear infinite;pointer-events:none}
+.holo>*{position:relative;z-index:2}
+.dashboardPremium{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:16px}
+.twoCols{grid-template-columns:1fr 1fr}
+.radarCard{min-height:360px}.radarSvg{width:100%;height:290px;overflow:visible}.radarSvg line,.gridPoly{stroke:rgba(0,255,210,.25);fill:none}.radarArea{fill:rgba(0,255,210,.26);stroke:var(--c);stroke-width:3;filter:drop-shadow(0 0 10px rgba(0,255,210,.6))}.radarSvg text{fill:#dff;font-size:8px}
+.topList{display:flex;flex-direction:column;gap:8px;max-height:286px;overflow:auto}.topItem{display:grid;grid-template-columns:34px 1fr auto;gap:9px;align-items:center;padding:9px 10px;border:1px solid rgba(0,255,210,.16);border-radius:14px;background:rgba(0,255,210,.045)}
+.topItem b{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--c),var(--n));color:#001;font-size:12px}.topItem span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}.topItem strong{color:var(--g);font-size:12px;white-space:nowrap}.topItem.danger{border-color:rgba(255,87,87,.24);background:rgba(255,87,87,.055)}.topItem.vip{border-color:rgba(255,212,59,.45);background:linear-gradient(135deg,rgba(255,212,59,.13),rgba(124,252,0,.06))}
+.calendarLine{display:grid;grid-template-columns:auto 92px 1fr auto;gap:8px;align-items:center;padding:8px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08)}.calendarLine b{color:var(--c)}.calendarLine strong{color:var(--g)}
+@keyframes holoSpin{to{transform:rotate(360deg)}}@keyframes cardFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes floatGlow{from{filter:brightness(1)}to{filter:brightness(1.12)}}
+@media(max-width:1180px){.execPanel,.dashboardPremium,.twoCols{grid-template-columns:1fr}.calendarLine{grid-template-columns:1fr}}
+
+
+td input[type=file]{max-width:170px;font-size:11px;padding:6px}
+td button{margin:2px}
+
+</style>
+</head>
+<body>
+<div class="app"><aside class="side"><div class="logo">GPSRUTA</div><div class="sub">ESCALABLE INDEXEDDB</div><div id="nav" class="nav"></div><hr><button onclick="backup()">💾 Respaldo JSON</button><label><button>📥 Importar JSON</button><input id="restore" type="file" accept=".json" style="display:none"></label><button onclick="clearAll()">🧹 Limpiar base</button><p style="font-size:12px;color:#bde">Base local IndexedDB: pensada para miles de facturas.</p></aside><main><div class="top"><input id="search" placeholder="Buscar..." style="max-width:520px"><div id="clock"></div></div><section id="view"></section></main></div>
+<div class="chat"><button class="gold" onclick="chatbox.classList.toggle('hidden')">🤖 LUXURY GPSRUTA</button><div id="chatbox" class="chatbox"><div style="padding:10px;color:var(--g);border-bottom:1px solid rgba(255,212,59,.25)"><b>LUXURY GPSRUTA</b><br><small>IA financiera escalable</small></div><div id="msgs" class="msgs"><div class="msg ia">Pregúntame: factura más antigua, quién debe más, resumen o vencidas.</div></div><div class="chatin"><input id="q"><button onclick="ask()">Enviar</button></div></div></div>
+<script>
+let db,tab="dashboard",search="",invMonth="Todas",invStatus="Vencida",page=1,size=100;
+const DB="gpsruta_indexeddb_v3",ST=["clients","invoices","incomes","expenses","debts","tasks","attachments"];
+const money=n=>"$"+Number(n||0).toLocaleString("es-CL"),today=()=>new Date().toISOString().slice(0,10),mk=d=>(d||today()).slice(5,7)+"/"+(d||today()).slice(0,4),days=d=>Math.ceil((new Date(d)-new Date(today()))/86400000);
+function openDB(){return new Promise((ok,er)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=e=>{let d=e.target.result;ST.forEach(s=>{if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:"id"})})};r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>er(r.error)})}
+function os(s,m="readonly"){return db.transaction(s,m).objectStore(s)}function all(s){return new Promise(ok=>{let r=os(s).getAll();r.onsuccess=()=>ok(r.result||[])})}function put(s,o){return new Promise(ok=>{let r=os(s,"readwrite").put(o);r.onsuccess=()=>ok(o)})}function del(s,id){return new Promise(ok=>{let r=os(s,"readwrite").delete(id);r.onsuccess=ok})}
+function getOne(s,id){return new Promise(ok=>{let r=os(s).get(id);r.onsuccess=()=>ok(r.result)})}
+function fileToDataURL(file){return new Promise((ok,er)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=er;r.readAsDataURL(file)})}
+async function attachPDF(invoiceId){
+ let input=document.getElementById("pdf_"+invoiceId);
+ let file=input&&input.files&&input.files[0];
+ if(!file)return;
+ if(file.size>4*1024*1024){alert("PDF muy pesado. Recomendado máximo 4 MB por factura para no recargar el navegador.");return;}
+ let dataUrl=await fileToDataURL(file);
+ await put("attachments",{id:+invoiceId,invoiceId:+invoiceId,name:file.name,type:file.type||"application/pdf",size:file.size,dataUrl});
+ alert("PDF adjuntado correctamente.");
+ render();
+}
+async function hasPDF(id){return !!(await getOne("attachments",+id))}
+async function deletePDF(id){await del("attachments",+id)}
+async function openPDF(id){
+ let a=await getOne("attachments",+id);
+ if(!a){alert("Esta factura no tiene PDF adjunto.");return;}
+ let w=window.open();
+ w.document.write(`<iframe src="${a.dataUrl}" style="border:0;width:100%;height:100vh"></iframe>`);
+}
+async function sendWhatsAppAndClean(id,phone,msg){
+ window.open(`https://wa.me/${phone||""}?text=${msg}`,"_blank");
+ if(confirm("¿Eliminar PDF adjunto después de gestionar por WhatsApp? Esto ayuda a no recargar el sistema.")){
+   await deletePDF(id);
+   alert("PDF eliminado del sistema.");
+   render();
+ }
+}
+
+async function seed(){if(!(await all("clients")).length){await put("clients",{id:1,nombre:"Transportes del Sur SpA",rut:"76.543.210-9",telefono:"56912345678",email:"demo@gpsruta.cl"});await put("invoices",{id:1,clienteId:1,factura:"FAC-001",emision:today(),vencimiento:today(),monto:1250000,estado:"Pendiente"})}}
+function st(i){if(i.estado==="Pagada")return"Pagada";let d=days(i.vencimiento);return d<0?"Vencida":d<=15?"Por vencer":"Pendiente"}async function cmap(){let m={};(await all("clients")).forEach(c=>m[c.id]=c);return m}
+function nav(){let a=[["dashboard","Dashboard"],["clients","Clientes"],["invoices","Facturas"],["income","Ingresos"],["expenses","Egresos"],["debts","Deudas"],["alerts","Cobros"],["tasks","Tareas"]];nav.innerHTML=a.map(x=>`<button class="${tab===x[0]?'active':''}" onclick="tab='${x[0]}';render()">${x[1]}</button>`).join("")}
+search.oninput=e=>{search=e.target.value.toLowerCase();page=1;render()};setInterval(()=>clock.textContent=new Date().toLocaleString("es-CL",{hour12:false}),1000);async function render(){nav();await ({dashboard,clients,invoices,income,expenses,debts,alerts,tasks}[tab])()}
+async function dashboard(){
+let inv=await all("invoices"),inc=await all("incomes"),exp=await all("expenses"),cm=await cmap();
+let ingresos=inc.reduce((s,x)=>s+ +x.monto,0),egresos=exp.reduce((s,x)=>s+ +x.monto,0),saldo=ingresos-egresos;
+let pend=inv.filter(i=>st(i)!=="Pagada"),venc=pend.filter(i=>st(i)==="Vencida"),por=pend.filter(i=>st(i)==="Por vencer"),total=pend.reduce((s,i)=>s+ +i.monto,0);
+let crit=await critical();
+let topFact=Object.values(cm).map(c=>{let fs=inv.filter(i=>+i.clienteId===+c.id);return{...c,total:fs.reduce((s,i)=>s+ +i.monto,0),pend:fs.filter(i=>st(i)!=="Pagada").length,deuda:fs.filter(i=>st(i)!=="Pagada").reduce((s,i)=>s+ +i.monto,0),vencidas:fs.filter(i=>st(i)==="Vencida").length,punt:fs.length?Math.round(fs.filter(i=>st(i)==="Pagada").length/fs.length*100):0}}).sort((a,b)=>b.total-a.total);
+let topDebt=[...topFact].filter(c=>c.deuda>0).sort((a,b)=>b.deuda-a.deuda);
+let topPunt=[...topFact].filter(c=>c.total>0).sort((a,b)=>b.punt-a.punt);
+let max=Math.max(ingresos,egresos,total,1);
+let r=[["Ingresos",Math.round(ingresos/max*100)],["Egresos",Math.round(egresos/max*100)],["Por cobrar",Math.round(total/max*100)],["Vencidas",Math.min(100,venc.length*10)],["Premium",Math.min(100,crit.filter(c=>c.pend===0).length*10)],["Riesgo",Math.min(100,crit.filter(c=>c.pend>=4).length*20)]];
+let points=r.map((x,i)=>{let ang=(Math.PI*2/r.length)*i-Math.PI/2,rad=x[1]*0.9;return`${100+Math.cos(ang)*rad},${100+Math.sin(ang)*rad}`}).join(" ");
+view.innerHTML=`<section class="premiumHero">
+ <div><h1>LUXURY GPSRUTA</h1><p>Centro de control financiero futurista · Base escalable IndexedDB</p></div>
+ <div class="heroClock">${new Date().toLocaleString("es-CL",{hour12:false})}</div>
+</section>
+<section class="execPanel">
+ <div class="exec red"><b>${venc.length}</b><span>Facturas vencidas</span></div>
+ <div class="exec yellow"><b>${por.length}</b><span>Por vencer 15 días</span></div>
+ <div class="exec green"><b>${money(total)}</b><span>Total por cobrar</span></div>
+ <div class="exec cyan"><b>${crit.filter(c=>c.pend>=4).length}</b><span>Alto riesgo</span></div>
+ <div class="exec goldx"><b>${crit.filter(c=>c.pend===0).length}</b><span>Premium</span></div>
+</section>
+<div class="grid">
+ <div class="card kpi holo"><b>${money(ingresos)}</b><span>Ingresos</span></div>
+ <div class="card kpi holo"><b>${money(egresos)}</b><span>Egresos</span></div>
+ <div class="card kpi holo ${saldo<0?'neg':''}"><b>${money(saldo)}</b><span>Saldo neto</span></div>
+ <div class="card kpi holo"><b>${venc.length}</b><span>Vencidas</span></div>
+ <div class="card kpi holo"><b>${money(total)}</b><span>Por cobrar</span></div>
+</div>
+<section class="dashboardPremium">
+ <div class="card holo radarCard"><h2>Radar IA Financiero</h2><svg class="radarSvg" viewBox="0 0 200 200">
+   <polygon points="100,10 178,55 178,145 100,190 22,145 22,55" class="gridPoly"/>
+   <polygon points="100,40 152,70 152,130 100,160 48,130 48,70" class="gridPoly"/>
+   <line x1="100" y1="100" x2="100" y2="10"/><line x1="100" y1="100" x2="178" y2="55"/><line x1="100" y1="100" x2="178" y2="145"/><line x1="100" y1="100" x2="100" y2="190"/><line x1="100" y1="100" x2="22" y2="145"/><line x1="100" y1="100" x2="22" y2="55"/>
+   <polygon points="${points}" class="radarArea"/>
+   ${r.map((x,i)=>{let ang=(Math.PI*2/r.length)*i-Math.PI/2;return`<text x="${100+Math.cos(ang)*102}" y="${104+Math.sin(ang)*102}" text-anchor="middle">${x[0]}</text>`}).join("")}
+ </svg></div>
+ <div class="card holo"><h2>Top 10 Facturación</h2><div class="topList">${topFact.slice(0,10).map((c,i)=>`<div class="topItem"><b>${i+1}</b><span>${c.nombre}</span><strong>${money(c.total)}</strong></div>`).join("")||"Sin datos"}</div></div>
+ <div class="card holo"><h2>Top 10 Morosidad</h2><div class="topList">${topDebt.slice(0,10).map((c,i)=>`<div class="topItem danger"><b>${i+1}</b><span>${c.nombre}</span><strong>${money(c.deuda)}</strong></div>`).join("")||"Sin morosidad"}</div></div>
+</section>
+<section class="dashboardPremium twoCols">
+ <div class="card holo"><h2>Clientes Premium / Puntualidad</h2><div class="topList">${topPunt.slice(0,10).map((c,i)=>`<div class="topItem ${c.punt>=90?'vip':''}"><b>${c.punt>=90?'🏆':i+1}</b><span>${c.nombre}</span><strong>${c.punt}%</strong></div>`).join("")||"Sin datos"}</div></div>
+ <div class="card holo"><h2>Calendario de Cobranza</h2><div class="topList">${pend.sort((a,b)=>a.vencimiento.localeCompare(b.vencimiento)).slice(0,20).map(i=>`<div class="calendarLine"><span class="pill ${st(i).replace(' ','')}">${st(i)}</span><b>${i.vencimiento}</b><span>${i.factura} · ${(cm[i.clienteId]||{}).nombre||""}</span><strong>${money(i.monto)}</strong></div>`).join("")||"Sin vencimientos"}</div></div>
+</section>`}
+async function critical(){let cs=await all("clients"),inv=await all("invoices");return cs.map(c=>{let x=inv.filter(i=>+i.clienteId===+c.id&&st(i)!=="Pagada");return{...c,pend:x.length,monto:x.reduce((s,i)=>s+ +i.monto,0)}}).sort((a,b)=>b.monto-a.monto)}
+async function clients(){let rows=(await all("clients")).filter(c=>(c.nombre+c.rut).toLowerCase().includes(search));view.innerHTML=`<div class="two"><div class="card form"><h2>Cliente</h2><input id="cn" placeholder="Nombre"><input id="cr" placeholder="RUT"><input id="ct" placeholder="Teléfono"><input id="ce" placeholder="Email"><button class="primary" onclick="addClient()">Guardar</button></div><div class="card"><h2>Clientes</h2><div class="table"><table><tr><th>Nombre</th><th>RUT</th><th></th></tr>${rows.map(c=>`<tr><td>${c.nombre}</td><td>${c.rut}</td><td><button onclick="erase('clients',${c.id})">Eliminar</button></td></tr>`).join("")}</table></div></div></div>`}
+async function addClient(){let cs=await all("clients"),rut=cr.value.replace(/[.\-\s]/g,"").toLowerCase();if(cs.some(c=>(c.rut||"").replace(/[.\-\s]/g,"").toLowerCase()===rut))return alert("ERROR: RUT duplicado");await put("clients",{id:Date.now(),nombre:cn.value,rut:cr.value,telefono:ct.value,email:ce.value});render()}
+async function invoices(){let inv=await all("invoices"),atts=await all("attachments"),attMap={};atts.forEach(a=>attMap[a.invoiceId||a.id]=a),cm=await cmap(),cs=Object.values(cm),months=["Todas",...new Set(inv.map(i=>mk(i.vencimiento)))].sort((a,b)=>a==="Todas"?-1:b==="Todas"?1:b.localeCompare(a));let rows=inv.filter(i=>(invMonth==="Todas"||mk(i.vencimiento)===invMonth)&&(invStatus==="Todas"||st(i)===invStatus)&&(`${i.factura} ${(cm[i.clienteId]||{}).nombre||""}`).toLowerCase().includes(search)).sort((a,b)=>String(a.factura).localeCompare(String(b.factura),undefined,{numeric:true}));let pages=Math.max(1,Math.ceil(rows.length/size));if(page>pages)page=pages;let shown=rows.slice((page-1)*size,page*size);view.innerHTML=`<div class="two"><div class="card form"><h2>Factura</h2><select id="fc">${cs.map(c=>`<option value="${c.id}">${c.nombre}</option>`)}</select><input id="ff" placeholder="N° Factura"><input id="fe" type="date" value="${today()}"><input id="fv" type="date" value="${today()}"><input id="fm" type="number" placeholder="Monto"><button class="primary" onclick="addInvoice()">Guardar</button><hr><p>Carga masiva JSON</p><input id="bulk" type="file" accept=".json"><button onclick="bulkInvoices()">Cargar</button></div><div class="card"><h2>Facturas por cobrar</h2><div class="row"><select onchange="invMonth=this.value;page=1;invoices()">${months.map(m=>`<option ${m===invMonth?'selected':''}>${m}</option>`)}</select><select onchange="invStatus=this.value;page=1;invoices()"><option ${invStatus==="Vencida"?'selected':''}>Vencida</option><option ${invStatus==="Por vencer"?'selected':''}>Por vencer</option><option ${invStatus==="Todas"?'selected':''}>Todas</option></select><select onchange="size=+this.value;page=1;invoices()"><option>100</option><option>250</option><option>500</option></select><span>${rows.length} facturas</span></div><div class="table"><table><tr><th>Factura</th><th>Cliente</th><th>Vence</th><th>Monto</th><th>Estado</th><th>PDF</th><th></th></tr>${shown.map(i=>`<tr><td>${i.factura}</td><td>${(cm[i.clienteId]||{}).nombre||""}</td><td>${i.vencimiento}</td><td>${money(i.monto)}</td><td><span class="pill ${st(i).replace(' ','')}">${st(i)}</span></td><td>${attMap[i.id]?`<button onclick="openPDF(${i.id})">Ver PDF</button><br><button onclick="deletePDF(${i.id}).then(render)">Eliminar PDF</button>`:`<input type="file" id="pdf_${i.id}" accept="application/pdf"><button onclick="attachPDF(${i.id})">Adjuntar</button>`}</td><td><button onclick="pay(${i.id})">Pagada</button><button onclick="erase('invoices',${i.id})">Eliminar</button></td></tr>`).join("")}</table></div><p><button onclick="page=Math.max(1,page-1);invoices()">Anterior</button> Página ${page}/${pages} <button onclick="page=Math.min(${pages},page+1);invoices()">Siguiente</button></p></div></div>`}
+async function addInvoice(){await put("invoices",{id:Date.now()+Math.random(),clienteId:+fc.value,factura:ff.value,emision:fe.value,vencimiento:fv.value,monto:+fm.value,estado:"Pendiente"});render()}async function pay(id){let a=await all("invoices"),i=a.find(x=>x.id===id);i.estado="Pagada";await put("invoices",i);await put("incomes",{id:Date.now(),fecha:today(),categoria:"Pago factura",descripcion:i.factura,monto:i.monto});await deletePDF(id);alert("Factura pagada. El PDF adjunto fue eliminado para liberar espacio.");render()}
+async function bulkInvoices(){let f=bulk.files[0];if(!f)return;let r=new FileReader();r.onload=async()=>{let list=JSON.parse(r.result);for(let x of list)await put("invoices",{id:Date.now()+Math.random(),estado:"Pendiente",...x});alert("Cargadas: "+list.length);render()};r.readAsText(f)}
+async function generic(s,t,cats){let rows=await all(s);view.innerHTML=`<div class="two"><div class="card form"><h2>${t}</h2><input id="gf" type="date" value="${today()}"><select id="gc">${cats.map(c=>`<option>${c}</option>`)}</select><input id="gd" placeholder="Descripción"><input id="gm" type="number" placeholder="Monto"><button class="primary" onclick="addGen('${s}')">Guardar</button></div><div class="card"><h2>Historial</h2><div class="table"><table><tr><th>Fecha</th><th>Categoría</th><th>Descripción</th><th>Monto</th><th></th></tr>${rows.map(r=>`<tr><td>${r.fecha}</td><td>${r.categoria}</td><td>${r.descripcion}</td><td>${money(r.monto)}</td><td><button onclick="erase('${s}',${r.id})">Eliminar</button></td></tr>`).join("")}</table></div></div></div>`}
+async function addGen(s){await put(s,{id:Date.now(),fecha:gf.value,categoria:gc.value,descripcion:gd.value,monto:+gm.value});render()}
+const income=()=>generic("incomes","Ingresos",["Venta GPS","Instalación GPS","Servicio mensual","Pago factura"]),expenses=()=>generic("expenses","Egresos",["Pago instalador","IVA","Contadora","Sueldos","Cotizaciones"]),debts=()=>generic("debts","Deudas",["Proveedor","Equipos","Otro"]);
+async function alerts(){let inv=await all("invoices"),cm=await cmap(),rows=inv.filter(i=>st(i)==="Vencida"||st(i)==="Por vencer");view.innerHTML=`<div class="card"><h2>Cobros / Recordatorios</h2><div class="table"><table><tr><th>Factura</th><th>Cliente</th><th>Monto</th><th>Acciones</th></tr>${rows.map(i=>{let c=cm[i.clienteId]||{},msg=encodeURIComponent(`Estimado cliente, se recuerda su Factura ${i.factura} por la suma de ${money(i.monto)}. Saludos Cordiales GpsRuta`);return`<tr><td>${i.factura}</td><td>${c.nombre||""}</td><td>${money(i.monto)}</td><td><button onclick="sendWhatsAppAndClean(${i.id},\`${c.telefono||""}\`,\`${msg}\`)">WhatsApp</button><a href="mailto:${c.email||""}?subject=Recordatorio ${i.factura}&body=${msg}"><button>Correo</button></a><button onclick="openPDF(${i.id})">Ver PDF</button></td></tr>`}).join("")}</table></div></div>`}
+async function tasks(){let r=await all("tasks");view.innerHTML=`<div class="two"><div class="card form"><h2>Tarea</h2><textarea id="tt"></textarea><button onclick="put('tasks',{id:Date.now(),text:tt.value}).then(render)">Agregar</button></div><div class="card">${r.map(t=>`<p>${t.text} <button onclick="erase('tasks',${t.id})">X</button></p>`).join("")}</div></div>`}
+async function erase(s,id){if(confirm("Eliminar?")){await del(s,id);if(s==="invoices")await deletePDF(id);render()}}
+async function backup(){let o={};for(let s of ST)o[s]=await all(s);let blob=new Blob([JSON.stringify(o,null,2)],{type:"application/json"});let mb=(blob.size/1024/1024).toFixed(2);let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="respaldo_gpsruta_indexeddb_con_pdfs.json";a.click();alert("Respaldo descargado incluyendo PDFs adjuntos. Tamaño aproximado: "+mb+" MB");}
+restore.onchange=e=>{let f=e.target.files[0];let r=new FileReader();r.onload=async()=>{let o=JSON.parse(r.result);for(let s of ST)for(let x of(o[s]||[]))await put(s,x);render()};r.readAsText(f)}
+async function clearAll(){if(!confirm("Limpiar toda la base?"))return;for(let s of ST)for(let x of await all(s))await del(s,x.id);render()}
+async function ask(){let txt=q.value.toLowerCase(),inv=await all("invoices"),cm=await cmap(),pend=inv.filter(i=>st(i)!=="Pagada").sort((a,b)=>a.vencimiento.localeCompare(b.vencimiento)),ans="";if(txt.includes("antigua")){let f=pend[0];ans=f?`Factura más antigua:\n${f.factura} · ${(cm[f.clienteId]||{}).nombre||""}\n${f.vencimiento} · ${money(f.monto)}`:"No hay pendientes"}else if(txt.includes("debe")||txt.includes("moroso")){ans=(await critical()).slice(0,5).map(c=>`${c.nombre}: ${money(c.monto)}`).join("\n")}else{ans=`Pendientes: ${pend.length}\nTotal por cobrar: ${money(pend.reduce((s,i)=>s+ +i.monto,0))}`}msgs.innerHTML+=`<div class="msg user">${q.value}</div><div class="msg ia">${ans}</div>`;q.value=""}
+(async()=>{await openDB();await seed();render()})();
+</script>
+</body></html>
